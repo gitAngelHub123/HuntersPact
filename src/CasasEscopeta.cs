@@ -90,7 +90,7 @@ namespace WitchHuntCoop
                 // (sin cadáver: pedido 2026-11-18)
                 var casaInfo = new Casa { N = n, Raiz = casa, Pos = dentro };
                 string id = "casa" + n;
-                if (!tomadas.Contains(id))
+                if (!tomadas.Contains(id) && Opciones.ArmasMod)   // armas del mod apagadas: la casa queda sin escopeta
                 {
                     // Tendida sobre el cuerpo, cruzada (el cañón es el eje X del modelo).
                     var esc = Escopeta.Modelo("coop_casa_escopeta_arma_" + (n + 1) + (hayRack ? "_pared" : ""));

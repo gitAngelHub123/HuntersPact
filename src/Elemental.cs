@@ -148,7 +148,7 @@ namespace WitchHuntCoop
         // ---------------- Efectos en el jugador ----------------
 
         static float lentoHasta, proximoVeneno, radiacionHasta, proximaRadiacion;
-        static bool envenenado; static float vidaPrev = -1f;
+        static bool envenenado; static float vidaPrev = -1f, proximoDiagVeneno;
         static float walkBase = -1f, sprintBase = -1f;
         static FPSRigidBodyWalker andar;
 
@@ -189,9 +189,11 @@ namespace WitchHuntCoop
             if (envenenado)
             {
                 // cura: una planta curativa (la vida sube de golpe) o estar en el agua
-                bool enAgua = j.transform.position.y < plugin.mundo.NivelAguaActual + 0.4f && plugin.mundo.NivelAguaActual > -500f;
+                // (2026-12-07) antes solo comparaba con una altura fija del agua, que no coincide con todos los lagos: ahora pregunta al juego si estás en el agua
+                bool enAgua = (andar != null && (andar.inWater || andar.swimming || andar.belowWater)) || (j.transform.position.y < plugin.mundo.NivelAguaActual + 0.4f && plugin.mundo.NivelAguaActual > -500f);
                 bool planta = vidaPrev >= 0f && j.hitPoints > vidaPrev + 6f;
-                if (enAgua || planta) { envenenado = false; Viaje.Avisar("Ya no estás envenenado."); }
+                if (Time.time > proximoDiagVeneno) { proximoDiagVeneno = Time.time + 5f; plugin.Log("Veneno: y=" + j.transform.position.y.ToString("0.0") + " nivelAgua=" + plugin.mundo.NivelAguaActual.ToString("0.0") + (andar != null ? " inWater=" + andar.inWater + " swimming=" + andar.swimming + " belowWater=" + andar.belowWater : " sin andar") + " vida=" + j.hitPoints.ToString("0")); }
+                if (enAgua || planta) { envenenado = false; Viaje.Avisar("Ya no estás envenenado."); CamaraSegura.Restablecer(plugin, enAgua ? "veneno curado en el agua" : "veneno curado con planta"); }
                 else if (Time.time > proximoVeneno)
                 {
                     proximoVeneno = Time.time + CadaVeneno;
@@ -205,6 +207,13 @@ namespace WitchHuntCoop
                 if (!j.GodMode && j.hitPoints > DanoRadiacion + 1f) j.ApplyDamage(DanoRadiacion);
             }
             vidaPrev = j.hitPoints;
+        }
+
+        /// Desafío del mod apagado: quita lentitud, veneno y radiación que hubieran quedado.
+        public static void Limpiar()
+        {
+            if (walkBase >= 0f && andar != null) { andar.walkSpeed = walkBase; andar.sprintSpeed = sprintBase; }
+            walkBase = -1f; lentoHasta = 0f; radiacionHasta = 0f; envenenado = false;
         }
 
         public static void Dibujar()

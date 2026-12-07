@@ -291,7 +291,15 @@ namespace WitchHuntCoop
             // La bola de cristal: la lógica de la tienda vuelve a encender todas sus filas al refrescarse (se veía de nuevo
             // para comprar al segundo de comprarla; 2026-11-17): se oculta igual que los libros.
             if (contenidoTienda != null && Aliados.TieneBola) { var fb = contenidoTienda.Find("coop_bola"); if (fb != null && fb.gameObject.activeSelf) fb.gameObject.SetActive(false); }
+            // Armas del mod apagadas (modo clásico): fuera la bola, las flechas, las balas de escopeta y los libros de esas armas.
+            if (contenidoTienda != null && !Opciones.ArmasMod)
+                foreach (var n in ArticulosArmasMod) { var fa = contenidoTienda.Find(n); if (fa != null && fa.gameObject.activeSelf) fa.gameObject.SetActive(false); }
         }
+
+        static readonly string[] ArticulosArmasMod = {
+            "coop_bola", "coop_flechas", "coop_paquete_escopeta", "coop_bala_escopeta",
+            "coop_libro_" + LibrosTienda.EscopetaRecarga, "coop_libro_" + LibrosTienda.EscopetaDano, "coop_libro_" + LibrosTienda.BolsaAmpliada,
+            "coop_libro_" + LibrosTienda.BallestaDano, "coop_libro_" + LibrosTienda.BallestaTriple };
 
         static GameObject Buscar(string nombre, string padre)
         {

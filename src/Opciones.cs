@@ -66,6 +66,22 @@ namespace WitchHuntCoop
         static int dificultadRecibida = -1, eventosRecibidos = -1;
         public static int Dificultad { get { return plugin != null && plugin.Conectado && !plugin.EsAnfitrion && dificultadRecibida >= 0 ? dificultadRecibida : dificultadMia; } set { PixelCrushers.DialogueSystem.DialogueLua.SetVariable(VarDificultad, Mathf.Clamp(value, 0, 2)); } }
         public static int Eventos { get { return plugin != null && plugin.Conectado && !plugin.EsAnfitrion && eventosRecibidos >= 0 ? eventosRecibidos : eventosMios; } set { Escribir("eventos", value); } }
+        // Partes del mod (2026-12-07, pedido de un jugador: "solo coop, sin las variaciones del mod").
+        // Las decide el anfitrión y se mandan al invitado. Conviene elegirlas antes de entrar al bosque.
+        static bool mapaMio { get { return Leer("mod_mapa", 1) == 1; } }
+        static bool armasMias { get { return Leer("mod_armas", 1) == 1; } }
+        static bool desafioMio { get { return Leer("mod_desafio", 1) == 1; } }
+        static int mapaRecibido = -1, armasRecibidas = -1, desafioRecibido = -1;
+        /// Mapa del mod: expansión norte, puestos, castillo y laberinto, cabañas, minas, bóveda, botín movido.
+        public static bool MapaMod { get { return LasDecideOtro && mapaRecibido >= 0 ? mapaRecibido == 1 : mapaMio; } set { Escribir("mod_mapa", value ? 1 : 0); } }
+        /// Armas del mod: escopeta, ballesta (y sus minas), bola de cristal y sus libros/munición en la tienda.
+        public static bool ArmasMod { get { return LasDecideOtro && armasRecibidas >= 0 ? armasRecibidas == 1 : armasMias; } set { Escribir("mod_armas", value ? 1 : 0); } }
+        /// Desafío del mod: eventos (luna de sangre, niebla...), enemigos extra, elementales y dificultad coop.
+        public static bool DesafioMod { get { return LasDecideOtro && desafioRecibido >= 0 ? desafioRecibido == 1 : desafioMio; } set { Escribir("mod_desafio", value ? 1 : 0); } }
+        public static bool Clasico { get { return !MapaMod && !ArmasMod && !DesafioMod; } }
+        /// Modo clásico: el juego original, solo con el cooperativo.
+        public static void ModoClasico(bool clasico) { MapaMod = !clasico; ArmasMod = !clasico; DesafioMod = !clasico; }
+
         public static bool LasDecideOtro { get { return plugin != null && plugin.Conectado && !plugin.EsAnfitrion; } }
 
         public static float FactorDificultad { get { return FactoresDificultad[Mathf.Clamp(Dificultad, 0, 2)]; } }
@@ -81,7 +97,7 @@ namespace WitchHuntCoop
             if (plugin == null || !plugin.Conectado || !plugin.EsAnfitrion || Time.realtimeSinceStartup < proximoEnvio) return;
             proximoEnvio = Time.realtimeSinceStartup + 2f;
             byte d = (byte)dificultadMia, e = (byte)eventosMios;
-            plugin.EnviarAjustes(new[] { d, e, (byte)(fuegoMio ? 1 : 0) });
+            plugin.EnviarAjustes(new[] { d, e, (byte)(fuegoMio ? 1 : 0), (byte)(mapaMio ? 1 : 0), (byte)(armasMias ? 1 : 0), (byte)(desafioMio ? 1 : 0) });
         }
 
         public static void Recibir(byte[] datos)
@@ -91,6 +107,12 @@ namespace WitchHuntCoop
                 plugin.Log("Opciones: el anfitrión eligió dificultad " + NombresDificultad[Mathf.Clamp(datos[0], 0, 2)] + " y eventos " + NombresEventos[Mathf.Clamp(datos[1], 0, 3)]);
             dificultadRecibida = datos[0]; eventosRecibidos = datos[1];
             if (datos.Length >= 3) fuegoRecibido = datos[2];
+            if (datos.Length >= 6)
+            {
+                if (datos[3] != mapaRecibido || datos[4] != armasRecibidas || datos[5] != desafioRecibido)
+                    plugin.Log("Opciones: el anfitrión eligió mapa del mod " + (datos[3] == 1) + ", armas del mod " + (datos[4] == 1) + ", desafío del mod " + (datos[5] == 1));
+                mapaRecibido = datos[3]; armasRecibidas = datos[4]; desafioRecibido = datos[5];
+            }
         }
 
         // ---------------- Aplicar (cada cuadro, al final; solo toca lo que cambió) ----------------
@@ -216,7 +238,7 @@ namespace WitchHuntCoop
         public static string Describir()
         {
             return "distancia " + NombresDistancia[Distancia] + ", bosque " + NombresDensidad[Densidad] + ", sombras " + NombresSombras[Sombras] + ", escala " + EscalaPct + " %"
-                + ", contador " + ContadorFps + ", nombre compañero " + NombreCompanero + ", dificultad " + NombresDificultad[Dificultad] + ", eventos " + NombresEventos[Eventos]
+                + ", contador " + ContadorFps + ", nombre compañero " + NombreCompanero + ", dificultad " + NombresDificultad[Dificultad] + ", eventos " + NombresEventos[Eventos] + ", mapa del mod " + MapaMod + ", armas del mod " + ArmasMod + ", desafío del mod " + DesafioMod + (Clasico ? " (MODO CLÁSICO)" : "")
                 + ", volumen general " + VolumenGeneral + " %, volumen efectos " + VolumenEfectos + " %, texto " + NombresTexto[Texto]
                 + " | cámara lejos " + (Camera.main != null ? Camera.main.farClipPlane.ToString("0") : "—") + ", sombras " + QualitySettings.shadows + " " + QualitySettings.shadowDistance.ToString("0") + " m, lod " + QualitySettings.lodBias.ToString("0.00");
         }

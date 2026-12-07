@@ -776,6 +776,10 @@ namespace WitchHuntCoop
                         case "volumen": Opciones.VolumenEfectos = v; break;
                         case "contador": Opciones.ContadorFps = v == 1; break;
                         case "nombrecomp": Opciones.NombreCompanero = v == 1; break;
+                        case "mapa": Opciones.MapaMod = v == 1; break;
+                        case "armas": Opciones.ArmasMod = v == 1; break;
+                        case "desafio": Opciones.DesafioMod = v == 1; break;
+                        case "clasico": Opciones.ModoClasico(v == 1); break;
                         case "abrir": plugin.pantalla.Abrir(); plugin.pantalla.Pestana = v; break;
                         case "cerrar": plugin.pantalla.OrdenCerrar(); break;
                     }
@@ -1182,6 +1186,7 @@ namespace WitchHuntCoop
                     var jt = UnityEngine.Object.FindObjectOfType<FPSPlayer>(); var cit = System.Globalization.CultureInfo.InvariantCulture; var pt = arg.Split(' ');
                     if (jt == null || pt.Length < 3) break;
                     jt.transform.position = new Vector3(float.Parse(pt[0], cit), float.Parse(pt[1], cit), float.Parse(pt[2], cit));
+                    { var rbt = jt.GetComponent<Rigidbody>(); if (rbt != null) { rbt.position = jt.transform.position; rbt.velocity = Vector3.zero; } }   // (2026-12-07) si no, el cuerpo físico lo devolvía
                     var mlt = UnityEngine.Object.FindObjectOfType<SmoothMouseLook>();
                     if (mlt != null) { if (pt.Length > 3) mlt.rotationX = Mathf.DeltaAngle(mlt.originalRotation.eulerAngles.y, float.Parse(pt[3], cit)); if (pt.Length > 4) mlt.rotationY = float.Parse(pt[4], cit); }
                     break;

@@ -118,12 +118,12 @@ namespace WitchHuntCoop
                 plugin.EnviarMundo(Red.Armar(w => { w.Write(EscenaBosque); w.Write(s); w.Write(sp); }));
             }
             // Esperar a que la escena se asiente (carga de objetos persistentes) antes de mover.
-            ActualizarExpansion();
-            if (Semilla != 0 && SemillaPartida != 0 && semillaAplicada != Semilla && t - llegada > 1.5f && MapaListo(t) && PrepararExpansion(SemillaPartida)) { var reloj = System.Diagnostics.Stopwatch.StartNew(); Aplicar(Semilla); aplicadoEn = Time.realtimeSinceStartup; plugin.Log("Mundo: armado en " + reloj.ElapsedMilliseconds + " ms (" + (aplicadoEn - llegada).ToString("0.0") + " s desde la llegada)"); }
+            if (Opciones.MapaMod) ActualizarExpansion();
+            if (Semilla != 0 && SemillaPartida != 0 && semillaAplicada != Semilla && t - llegada > 1.5f && MapaListo(t) && (!Opciones.MapaMod || PrepararExpansion(SemillaPartida))) { var reloj = System.Diagnostics.Stopwatch.StartNew(); Aplicar(Semilla); aplicadoEn = Time.realtimeSinceStartup; plugin.Log("Mundo: armado en " + reloj.ElapsedMilliseconds + " ms (" + (aplicadoEn - llegada).ToString("0.0") + " s desde la llegada)"); }
 
             if (semillaAplicada != 0) { ActualizarCofres(); ActualizarCasas(); ActualizarMinas(); ActualizarTesoro(); ActualizarVisibilidadCastillo(); ActualizarCabanas(); }
             if (semillaAplicada != 0 && t - ultimaRevision > 0.3f) { ultimaRevision = t; RevisarRecogidos(); ActualizarGuardianes(); }
-            if (semillaAplicada != 0) ActualizarRefuerzos();
+            if (semillaAplicada != 0 && Opciones.DesafioMod) ActualizarRefuerzos();
             if (semillaAplicada != 0) ActualizarCongelados();
             Oyente.Asegurar(plugin);   // (2026-11-19) un solo oyente de audio: el de la cámara del jugador
             SonidosLejanos.Actualizar();   // (2026-11-19) pausa los bucles 3D cortos (cofres, plantas) fuera de su alcance
@@ -230,6 +230,20 @@ namespace WitchHuntCoop
             zona = ZonaJugable(ancla);
             hayLlegada = NavMesh.SamplePosition(LlegadaRel + ancla, out nhLlegada, 20f, NavMesh.AllAreas);
             nivelAgua = NivelAgua();
+            if (!Opciones.MapaMod)
+            {
+                // Mapa del mod apagado: el bosque queda como en el juego original. Solo se anotan los objetos
+                // (sin moverlos) para que lo que recoge uno desaparezca también para el otro.
+                foreach (var go in Candidatos())
+                {
+                    Vector3 rel = go.transform.position - ancla;
+                    string id = go.name + "@" + Mathf.RoundToInt(rel.x * 10) + "," + Mathf.RoundToInt(rel.y * 10) + "," + Mathf.RoundToInt(rel.z * 10);
+                    if (!objetos.ContainsKey(id)) { objetos[id] = new Objeto { Id = id, Go = go, Ultima = go.transform.position }; Fijos++; }
+                }
+                try { plugin.mapa.Regenerar(false, 0f); } catch (Exception e) { plugin.Log("Mapa: error " + e); }
+                plugin.Log("Mundo: mapa del mod APAGADO (bosque original), " + Fijos + " objetos sincronizados sin moverlos");
+                return;
+            }
             // Una vez por partida: lugares únicos, piedras de guardado extra y libros.
             try { ColocarLugares(SemillaPartida); ApagarLucesHuerfanas(); QuitarRocasFlotantesLugares(); T("lugares"); } catch (Exception e) { plugin.Log("Lugar: error " + e); }
             ColocarPiedras(SemillaPartida); T("piedras");

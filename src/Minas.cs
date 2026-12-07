@@ -594,7 +594,7 @@ namespace WitchHuntCoop
                 }
                 c.transform.SetParent(red.transform, true);
             }
-            if (conBallesta)
+            if (conBallesta && Opciones.ArmasMod)   // armas del mod apagadas: el minero no tiene ballesta
             {
                 var bal = Ballesta.Modelo("coop_mina_ballesta_" + (m.N + 1));
                 bal.transform.position = m.PosBallesta;

@@ -271,6 +271,7 @@ namespace WitchHuntCoop
                 default: return "• Botín (ganzúas, balas, plantas) ×5 · oro ×10 · cofres ×25\n• Daño de enemigos normales: 2-3 de daño, jefes 10-15 de daño, vida normal de enemigos, vida de jefes x2\n• Enemigos potenciados: 3 %\n• Empiezas con 50 de oro";
             }
         }
+        GUIStyle sCasilla; Vector2 desplazEleccion;
         bool eligiendoDificultad, permaElegido, fuegoAmigoElegido; int dificultadSel;
         string terminada; float proxTerminada;
 
@@ -288,9 +289,10 @@ namespace WitchHuntCoop
                 sTituloEleccion = new GUIStyle(sTitulo) { fontSize = 24, wordWrap = true, alignment = TextAnchor.MiddleCenter };
                 sEspera = new GUIStyle(sTitulo) { fontSize = 20, wordWrap = true, alignment = TextAnchor.MiddleCenter };
             }
-            float w = Mathf.Min(620f, Screen.width - 40f), h = Mathf.Min(670f, Screen.height - 20f);
+            float w = Mathf.Min(620f, Screen.width - 40f), h = Mathf.Min(860f, Screen.height - 20f);
             var r = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
             GUILayout.BeginArea(r);
+            desplazEleccion = GUILayout.BeginScrollView(desplazEleccion, false, false);
             GUILayout.Label("Conectado con " + plugin.NombreCompanero, sTituloEleccion, GUILayout.Height(60));
             GUILayout.Space(16);
             if (plugin.EsAnfitrion)
@@ -322,20 +324,33 @@ namespace WitchHuntCoop
                     if (GUILayout.Button("Sí", fuegoAmigoElegido ? sBoton : sBotonSec, GUILayout.Height(34))) fuegoAmigoElegido = true;
                     GUILayout.EndHorizontal();
                     GUILayout.Space(10);
+                    // (2026-12-07) partes del mod: botón Modo clásico y debajo las 3 casillas
+                    if (sCasilla == null) { sCasilla = new GUIStyle(GUI.skin.toggle) { fontSize = 16 }; sCasilla.normal.textColor = sCasilla.onNormal.textColor = sCasilla.hover.textColor = sCasilla.onHover.textColor = new Color(0.88f, 0.84f, 0.74f); }
+                    if (GUILayout.Button(Opciones.Clasico ? "Modo clásico: ACTIVADO" : "Modo clásico", Opciones.Clasico ? sBoton : sBotonSec, GUILayout.Height(34)))
+                        Opciones.ModoClasico(!Opciones.Clasico);
+                    bool cm = GUILayout.Toggle(Opciones.MapaMod, " Mapa del mod (zona norte, puestos, castillo, cabañas, minas)", sCasilla);
+                    if (cm != Opciones.MapaMod) Opciones.MapaMod = cm;
+                    bool ca = GUILayout.Toggle(Opciones.ArmasMod, " Armas del mod (escopeta, ballesta, bola de cristal)", sCasilla);
+                    if (ca != Opciones.ArmasMod) Opciones.ArmasMod = ca;
+                    bool cd = GUILayout.Toggle(Opciones.DesafioMod, " Desafío del mod (eventos, enemigos extra, elementales, dificultad coop)", sCasilla);
+                    if (cd != Opciones.DesafioMod) Opciones.DesafioMod = cd;
+                    GUILayout.Space(10);
                     GUILayout.Label("Dificultad de la partida nueva", sEtiqueta);
                     GUILayout.BeginHorizontal();
                     for (int i = 0; i < Opciones.NombresDificultad.Length; i++)
                         if (GUILayout.Button(Opciones.NombresDificultad[i], i == dificultadSel ? sBoton : sBotonSec, GUILayout.Height(48))) dificultadSel = i;   // solo se marca (rojo); la partida empieza con "Iniciar partida"
                     GUILayout.EndHorizontal();
                     GUILayout.Space(6);
-                    GUILayout.Label(DescripcionDificultad(dificultadSel), sDescDif, GUILayout.Height(150));
+                    GUILayout.Label(DescripcionDificultad(dificultadSel), sDescDif, GUILayout.Height(120));
                     GUILayout.Space(6);
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("Cancelar", sGrande, GUILayout.Height(64), GUILayout.Width(220))) eligiendoDificultad = false;
                     if (GUILayout.Button("Iniciar partida", sGrande, GUILayout.Height(64)))
                     {
                         Opciones.DificultadElegida = dificultadSel; Opciones.FuegoAmigoElegido = fuegoAmigoElegido ? 1 : 0;
                         eligiendoDificultad = false; Elegir(1);
                     }
-                    if (GUILayout.Button("Volver", sBotonSec, GUILayout.Height(30))) eligiendoDificultad = false;
+                    GUILayout.EndHorizontal();
                 }
             }
             else
@@ -349,6 +364,7 @@ namespace WitchHuntCoop
                 plugin.OrdenDesconectar();
                 plugin.Aviso = plugin.EsAnfitrion ? "Sala cerrada." : "Saliste de la sala.";
             }
+            GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
 

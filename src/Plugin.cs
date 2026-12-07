@@ -13,7 +13,7 @@ namespace WitchHuntCoop
     {
         public const string Guid = "angel.witchhunt.coop";
         public const string Nombre = "Hunters' Pact";   // (2026-11-20) nombre público del mod (GUID y DLL se mantienen para no duplicar instalaciones)
-        public const string Version = "0.2.2";
+        public const string Version = "1.0.0";
 
         const float IntervaloEstado = 0.05f;   // 20 envíos por segundo
         const float IntervaloHola = 1f;
@@ -261,7 +261,7 @@ namespace WitchHuntCoop
                     if (pwx != null && pwx.NoWeaponsAllowed) { pwx.NoWeaponsAllowed = false; Log("Armas permitidas de nuevo fuera de la aldea (" + esc.name + ")."); }
                 }
             }
-            Dificultad.Activa = conectado;
+            Dificultad.Activa = conectado && Opciones.DesafioMod;
             float fd = Opciones.FactorDificultad;   // Normal ×1, Difícil ×1,5, Pesadilla ×2 (lo elige el anfitrión)
             Dificultad.VidaJefes = cfgVidaJefes.Value * fd;
             Dificultad.VidaNormales = cfgVidaNormales.Value * fd;
@@ -288,18 +288,19 @@ namespace WitchHuntCoop
             Rendimiento.Medir("municion", municion.Actualizar);
             Rendimiento.Medir("perro", () => perro.Actualizar(conectado));
             Rendimiento.Medir("limpieza", limpieza.Actualizar);
-            Rendimiento.Medir("aliados", () => aliados.Actualizar(conectado));
+            if (Opciones.ArmasMod) Rendimiento.Medir("aliados", () => aliados.Actualizar(conectado));
             if (conectado) Rendimiento.Medir("despertar", () => despertar.Actualizar());
-            Rendimiento.Medir("eventos", () => eventos.Actualizar(conectado));
-            Rendimiento.Medir("elementales", () => Elemental.Actualizar(this));
+            if (Opciones.DesafioMod) Rendimiento.Medir("eventos", () => eventos.Actualizar(conectado));
+            if (Opciones.DesafioMod) Rendimiento.Medir("elementales", () => Elemental.Actualizar(this));
+            else Elemental.Limpiar();
             Rendimiento.Medir("kit", kit.Actualizar);
             Rendimiento.Medir("tiendaUI", tiendaUI.Actualizar);
             Rendimiento.Medir("destreza", VentanaDestreza.Actualizar);
             Rendimiento.Medir("pantalla", pantalla.Actualizar);
             Rendimiento.Medir("habilidades", Habilidades.Actualizar);
             Rendimiento.Medir("campana", Campana.ActualizarFondo);
-            Rendimiento.Medir("escopeta", Escopeta.Actualizar);
-            Rendimiento.Medir("ballesta", Ballesta.Actualizar);
+            if (Opciones.ArmasMod) Rendimiento.Medir("escopeta", Escopeta.Actualizar);
+            if (Opciones.ArmasMod) Rendimiento.Medir("ballesta", Ballesta.Actualizar);
             Rendimiento.Medir("libros", () => LibrosTienda.Actualizar(jugador));
 
             // (2026-11-20) ANTES del corte por red inactiva: quien recibe la invitación todavía no tiene sala (antes nunca la procesaba)
@@ -905,7 +906,7 @@ namespace WitchHuntCoop
                 if (jugador != null) { Viaje.Dibujar(); Viaje.DibujarVoto(); }
                 if (jugador != null) { mundo.DibujarCofre(); mundo.DibujarCasa(); mundo.DibujarMina(); mundo.DibujarCabana(); mundo.DibujarTesoro(); }
                 if (jugador != null && conectado) mapa.Dibujar();
-                if (jugador != null) { municion.Dibujar(); aliados.Dibujar(); eventos.Dibujar(); Elemental.Dibujar(); }
+                if (jugador != null) { municion.Dibujar(); if (Opciones.ArmasMod) aliados.Dibujar(); if (Opciones.DesafioMod) { eventos.Dibujar(); Elemental.Dibujar(); } }
             }
 
             mundo.DibujarCarga();

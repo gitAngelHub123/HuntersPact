@@ -776,7 +776,9 @@ namespace WitchHuntCoop
                     {
                         int nev = Fila("Frecuencia de los eventos", Opciones.NombresEventos, Opciones.Eventos);
                         if (nev != Opciones.Eventos) Opciones.Eventos = nev;
+                        GUILayout.Space(10);
                     }
+                    GUILayout.Label("Mapa del mod: " + (Opciones.MapaMod ? "Sí" : "No") + " · Armas del mod: " + (Opciones.ArmasMod ? "Sí" : "No") + " · Desafío del mod: " + (Opciones.DesafioMod ? "Sí" : "No") + (Opciones.Clasico ? " (modo clásico)" : "") + " — se elige en Partida nueva", sEtiqueta);
                     break;
                 case 4:
                     DibujarControles();

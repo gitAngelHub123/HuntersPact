@@ -17,6 +17,8 @@ namespace WitchHuntCoop
             Camera.onPreCull += Antes; Camera.onPostRender += Despues; enganchado = true;
         }
 
+        public static void Detener() { hasta = 0f; }
+
         static void Antes(Camera c)
         {
             if (c != Camera.main || Time.time >= hasta || aplicada != null) return;
